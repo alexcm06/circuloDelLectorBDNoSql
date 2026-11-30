@@ -1,6 +1,10 @@
+const API_BASE = "http://localhost:3000/api";
+
 export const API = {
-  Libros: "http://localhost:3000/api/libros",
-  Autores: "http://localhost:3000/api/autores",
-  Generos: "http://localhost:3000/api/generos",
-  Editoriales: "http://localhost:3000/api/editoriales"
+  Libros: `${API_BASE}/libros`,
+  Autores: `${API_BASE}/autores`,
+  Generos: `${API_BASE}/generos`,
+  Editoriales: `${API_BASE}/editoriales`,
+  Usuarios: `${API_BASE}/usuarios`,
+  Perfiles: `${API_BASE}/perfiles`
 };
