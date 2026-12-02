@@ -1,0 +1,89 @@
+
+/* Tarjetas del catálogo */
+
+.tarjeta-libro {
+    overflow: hidden;
+    border-radius: 12px;
+    transition: transform 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.tarjeta-libro:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12) !important;
+}
+
+/* Contenedor de las portadas */
+
+.contenedor-portada {
+    height: 280px;
+    background-color: var(--bs-tertiary-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+}
+
+/* Portadas */
+
+.contenedor-portada .portada-libro {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Título de la tarjeta */
+
+.tarjeta-libro .card-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+/* Géneros largos */
+
+.tarjeta-libro .badge {
+    white-space: normal;
+    text-align: left;
+    line-height: 1.4;
+}
+
+/* Portada en el detalle */
+
+.portada-detalle {
+    max-height: 350px;
+    width: auto;
+    object-fit: contain;
+}
+
+/* Sinopsis */
+
+#cuerpoModalDetalle p {
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* Adaptación para dispositivos móviles */
+
+@media (max-width: 576px) {
+
+    .contenedor-portada {
+        height: 250px;
+    }
+
+    .portada-detalle {
+        max-height: 260px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .tarjeta-libro {
+        transition: none;
+    }
+
+    .tarjeta-libro:hover {
+        transform: none;
+    }
+
+}

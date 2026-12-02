@@ -1,3 +1,4 @@
+
 const mongoose = require('mongoose');
 
 const libroSchema = new mongoose.Schema(
@@ -7,9 +8,16 @@ const libroSchema = new mongoose.Schema(
       required: [true, 'El título es obligatorio'],
       trim: true
     },
+    isbn: {
+      type: String,
+      trim: true
+    },
     sinopsis: {
       type: String,
       default: ''
+    },
+    anio_publicacion: {
+      type: Number
     },
     portadaUrl: {
       type: String,
@@ -18,6 +26,14 @@ const libroSchema = new mongoose.Schema(
     precio: {
       type: Number,
       default: null
+    },
+    stock: {
+      type: Number,
+      default: 0
+    },
+    calificacion_promedio: {
+      type: Number,
+      default: 0
     },
     autor: {
       type: mongoose.Schema.Types.ObjectId,
@@ -30,12 +46,24 @@ const libroSchema = new mongoose.Schema(
       required: true
     },
     editorial: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Editorial',
-      required: true
+      type: String,
+      trim: true
     }
   },
-  { collection: 'libros', timestamps: true }
+  {
+    collection: 'libros',
+    timestamps: true,
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true }
+  }
 );
+
+// Relacionar la editorial mediante su nombre
+libroSchema.virtual('editorialInfo', {
+  ref: 'Editorial',
+  localField: 'editorial',
+  foreignField: 'nombre_editorial',
+  justOne: true
+});
 
 module.exports = mongoose.model('Libro', libroSchema);

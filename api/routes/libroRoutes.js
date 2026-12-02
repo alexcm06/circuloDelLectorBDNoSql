@@ -1,69 +1,110 @@
+
 const express = require('express');
 const mongoose = require('mongoose');
+
 const Libro = require('../models/Libro');
+require('../models/Autor');
+require('../models/Genero');
+require('../models/Editorial');
 
 const router = express.Router();
 
-// Módulos 05, 06 y 07: Catálogo, Buscador y Filtros en una misma ruta
-// Ejemplos:
-// GET /api/libros
-// GET /api/libros?titulo=sombra
-// GET /api/libros?genero=<idGenero>&autor=<idAutor>
+// Módulos 05, 06 y 07:
+// Catálogo, buscador y filtros
+
 router.get('/', async (req, res) => {
   try {
     const { titulo, genero, autor } = req.query;
     const filtro = {};
 
-    // Módulo 06: coincidencia parcial sin distinguir mayúsculas/minúsculas
-    if (titulo && titulo.trim() !== '') {
-      filtro.titulo = { $regex: titulo.trim(), $options: 'i' };
+    // Buscador por título
+    if (titulo !== undefined && typeof titulo !== 'string') {
+      return res.status(400).json({
+        mensaje: 'El título debe ser un texto'
+      });
     }
 
-    // Módulo 07: filtros por referencia (ID)
-    if (genero && mongoose.Types.ObjectId.isValid(genero)) {
+    if (titulo && titulo.trim() !== '') {
+      const texto = titulo.trim()
+        .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+      filtro.titulo = {
+        $regex: texto,
+        $options: 'i'
+      };
+    }
+
+    // Filtro por género
+    if (genero !== undefined && genero !== '') {
+      if (!mongoose.isObjectIdOrHexString(genero)) {
+        return res.status(400).json({
+          mensaje: 'ID de género no válido'
+        });
+      }
+
       filtro.genero = genero;
     }
 
-    if (autor && mongoose.Types.ObjectId.isValid(autor)) {
+    // Filtro por autor
+    if (autor !== undefined && autor !== '') {
+      if (!mongoose.isObjectIdOrHexString(autor)) {
+        return res.status(400).json({
+          mensaje: 'ID de autor no válido'
+        });
+      }
+
       filtro.autor = autor;
     }
 
-    // Módulo 05: consulta con datos relacionados
+    // Consultar catálogo
     const libros = await Libro.find(filtro)
-      .populate('autor', 'nombre nacionalidad')
-      .populate('genero', 'nombre')
-      .populate('editorial', 'nombre')
+      .populate('autor', 'nombre_completo nacionalidad')
+      .populate('genero', 'nombre_genero descripcion')
+      .populate('editorialInfo')
       .sort({ titulo: 1 });
 
     res.json(libros);
+
   } catch (error) {
     console.error('Error al consultar libros:', error);
-    res.status(500).json({ mensaje: 'Error interno al obtener los libros' });
+
+    res.status(500).json({
+      mensaje: 'Error interno al obtener los libros'
+    });
   }
 });
 
-// Módulo 08: Detalle de un libro por ID
+// Módulo 08: Detalle del libro
+
 router.get('/:id', async (req, res) => {
   try {
     const { id } = req.params;
 
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({ mensaje: 'ID de libro no válido' });
+    if (!mongoose.isObjectIdOrHexString(id)) {
+      return res.status(400).json({
+        mensaje: 'ID de libro no válido'
+      });
     }
 
     const libro = await Libro.findById(id)
-      .populate('autor', 'nombre nacionalidad')
-      .populate('genero', 'nombre')
-      .populate('editorial', 'nombre');
+      .populate('autor', 'nombre_completo nacionalidad biografia')
+      .populate('genero', 'nombre_genero descripcion')
+      .populate('editorialInfo');
 
     if (!libro) {
-      return res.status(404).json({ mensaje: 'Libro no encontrado' });
+      return res.status(404).json({
+        mensaje: 'Libro no encontrado'
+      });
     }
 
     res.json(libro);
+
   } catch (error) {
     console.error('Error al obtener detalle del libro:', error);
-    res.status(500).json({ mensaje: 'Error interno al consultar el libro' });
+
+    res.status(500).json({
+      mensaje: 'Error interno al consultar el libro'
+    });
   }
 });
 

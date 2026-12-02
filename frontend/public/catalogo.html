@@ -1,120 +1,223 @@
+
 <!doctype html>
 <html lang="es" data-bs-theme="light">
-  <head>
-    <title>Catálogo - Círculo Lector</title>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <!-- Bootstrap CSS v5.3.8 -->
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
-      crossorigin="anonymous"
-    />
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-  </head>
+<head>
 
-  <body>
-    <div class="container py-3">
-      <header class="mb-4">
-        <div id="mimenupersonal"></div>
-      </header>
+  <title>Catálogo - Círculo Lector</title>
 
-      <main>
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
-          <h1 class="m-0">Catálogo de Libros</h1>
-          <span id="contadorLibros" class="badge bg-secondary fs-6">0 libros</span>
+  <meta charset="utf-8" />
+
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1" />
+
+  <!-- Bootstrap CSS -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+    integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+    crossorigin="anonymous"
+  />
+
+  <!-- Estilos propios del catálogo -->
+  <link rel="stylesheet" href="css/catalogo.css" />
+
+  <!-- jQuery -->
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+</head>
+
+<body>
+
+  <div class="container py-3">
+
+    <!-- Menú existente -->
+    <header class="mb-4">
+      <div id="mimenupersonal"></div>
+    </header>
+
+    <main>
+
+      <!-- Encabezado -->
+      <div class="d-flex flex-wrap
+                  justify-content-between
+                  align-items-center mb-4 gap-2">
+
+        <div>
+          <h1 class="mb-1">Catálogo de Libros</h1>
+
+          <p class="text-body-secondary mb-0">
+            Descubre tu próxima lectura.
+          </p>
         </div>
 
-        <!-- Buscador y Filtros -->
-        <div class="card mb-4 shadow-sm">
-          <div class="card-body">
-            <div class="row g-3 align-items-end">
-              <div class="col-md-5">
-                <label for="inputBuscar" class="form-label">Buscador</label>
-                <input
-                  type="text"
-                  class="form-control"
-                  id="inputBuscar"
-                  placeholder="Buscar por título o autor..."
-                />
-              </div>
+        <span id="contadorLibros"
+              class="badge bg-secondary fs-6"
+              aria-live="polite">
+          0 libros
+        </span>
 
-              <div class="col-md-3">
-                <label for="filtroGenero" class="form-label">Género</label>
-                <select class="form-select" id="filtroGenero">
-                  <option value="">Todos los géneros</option>
-                </select>
-              </div>
-
-              <div class="col-md-2">
-                <label for="filtroAutor" class="form-label">Autor</label>
-                <select class="form-select" id="filtroAutor">
-                  <option value="">Todos los autores</option>
-                </select>
-              </div>
-
-              <div class="col-md-2 d-grid">
-                <button type="button" id="btnLimpiarFiltros" class="btn btn-outline-secondary">
-                  Limpiar
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Contenedor del Catálogo -->
-        <div id="contenedorCatalogo" class="row g-4"></div>
-      </main>
-
-      <footer class="mt-5 py-3 text-center text-body-secondary border-top">
-        Círculo Lector
-      </footer>
-    </div>
-
-    <!-- Modal Detalle del Libro -->
-    <div
-      class="modal fade"
-      id="modalDetalleLibro"
-      tabindex="-1"
-      role="dialog"
-      aria-labelledby="tituloModalDetalle"
-      aria-hidden="true"
-    >
-      <div class="modal-dialog modal-lg" role="document">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title" id="tituloModalDetalle">Detalle del libro</h5>
-            <button
-              type="button"
-              class="btn-close"
-              data-bs-dismiss="modal"
-              aria-label="Cerrar"
-            ></button>
-          </div>
-          <div class="modal-body" id="cuerpoModalDetalle"></div>
-          <div class="modal-footer">
-            <button
-              type="button"
-              class="btn btn-secondary"
-              data-bs-dismiss="modal"
-            >
-              Cerrar
-            </button>
-          </div>
-        </div>
       </div>
+
+      <!-- Buscador y filtros -->
+      <div class="card mb-4 shadow-sm">
+
+        <div class="card-body">
+
+          <div class="row g-3 align-items-end">
+
+            <!-- Buscador -->
+            <div class="col-md-4">
+
+              <label for="inputBuscar" class="form-label">
+                Buscar libro
+              </label>
+
+              <input
+                type="search"
+                class="form-control"
+                id="inputBuscar"
+                placeholder="Buscar por título..."
+                autocomplete="off"
+              />
+
+            </div>
+
+            <!-- Género -->
+            <div class="col-md-3">
+
+              <label for="filtroGenero" class="form-label">
+                Género
+              </label>
+
+              <select class="form-select" id="filtroGenero">
+
+                <option value="">
+                  Todos los géneros
+                </option>
+
+              </select>
+
+            </div>
+
+            <!-- Autor -->
+            <div class="col-md-3">
+
+              <label for="filtroAutor" class="form-label">
+                Autor
+              </label>
+
+              <select class="form-select" id="filtroAutor">
+
+                <option value="">
+                  Todos los autores
+                </option>
+
+              </select>
+
+            </div>
+
+            <!-- Limpiar filtros -->
+            <div class="col-md-2 d-grid">
+
+              <button
+                type="button"
+                id="btnLimpiarFiltros"
+                class="btn btn-outline-secondary"
+              >
+                Limpiar
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Catálogo -->
+      <div id="contenedorCatalogo"
+           class="row g-4"
+           aria-live="polite">
+      </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-5 py-3 text-center
+                   text-body-secondary border-top">
+
+      Círculo Lector
+
+    </footer>
+
+  </div>
+
+  <!-- Modal de detalle -->
+  <div
+    class="modal fade"
+    id="modalDetalleLibro"
+    tabindex="-1"
+    aria-labelledby="tituloModalDetalle"
+    aria-hidden="true"
+  >
+
+    <div class="modal-dialog modal-lg
+                modal-dialog-centered
+                modal-dialog-scrollable">
+
+      <div class="modal-content">
+
+        <div class="modal-header">
+
+          <h5 class="modal-title" id="tituloModalDetalle">
+            Detalle del libro
+          </h5>
+
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Cerrar"
+          ></button>
+
+        </div>
+
+        <div class="modal-body" id="cuerpoModalDetalle">
+        </div>
+
+        <div class="modal-footer">
+
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bs-dismiss="modal"
+          >
+            Cerrar
+          </button>
+
+        </div>
+
+      </div>
+
     </div>
 
-    <!-- Bootstrap JavaScript Bundle -->
-    <script
-      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
-      integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
-      crossorigin="anonymous"
-    ></script>
+  </div>
 
-    <script src="js/menu.js" defer></script>
-    <script type="module" src="js/catalogo.js"></script>
-  </body>
+  <!-- Bootstrap JavaScript -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+    crossorigin="anonymous"
+  ></script>
+
+  <!-- Menú existente -->
+  <script src="js/menu.js" defer></script>
+
+  <!-- Catálogo -->
+  <script type="module" src="js/catalogo.js"></script>
+
+</body>
+
 </html>
