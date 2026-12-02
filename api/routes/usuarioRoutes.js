@@ -4,6 +4,8 @@ const bcrypt = require('bcryptjs');
 const Usuario = require('../models/Usuario');
 const Perfil = require('../models/Perfil');
 const Sesion = require('../models/Sesion');
+const Lectura = require('../models/Lectura');
+const ListaLectura = require('../models/ListaLectura');
 const { iniciarSesion, cerrarSesion, limpiarCookieSesion, exigirSesion, exigirAdmin } = require('../middleware/sesion');
 
 const router = express.Router();
@@ -80,6 +82,8 @@ router.delete('/me', async (req, res) => {
     await Usuario.deleteOne({ _id: usuario_id }, { session: transaccion });
     await Perfil.deleteMany({ usuario_id }, { session: transaccion });
     await Sesion.deleteMany({ usuario_id }, { session: transaccion });
+    await Lectura.deleteMany({ usuario_id }, { session: transaccion });
+    await ListaLectura.deleteMany({ usuario_id }, { session: transaccion });
   });
 
   limpiarCookieSesion(res);

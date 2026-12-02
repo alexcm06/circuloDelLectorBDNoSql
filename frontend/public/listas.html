@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es" data-bs-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Listas personalizadas | Círculo Lector</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous" />
+    <link rel="stylesheet" href="css/catalogo.css" />
+    <script src="js/menu.js" defer></script>
+    <script src="js/listas.js" type="module"></script>
+  </head>
+  <body data-pagina="listas">
+    <div class="container py-3">
+      <header class="mb-4"><div id="mimenupersonal"></div></header>
+      <main>
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+          <div>
+            <h1 class="mb-1">Listas personalizadas</h1>
+            <p class="text-body-secondary mb-0">Agrupa tus libros en las listas que quieras.</p>
+          </div>
+          <a class="btn btn-primary" href="catalogo.html">Buscar libros</a>
+        </div>
+        <div class="alert alert-light" id="mensajeListas" role="status">Cargando tus listas...</div>
+        <button class="btn btn-outline-secondary mb-3" type="button" id="reintentarListas" hidden>Reintentar</button>
+        <div class="row g-4" id="contenidoListas" hidden>
+          <section class="col-lg-4" aria-labelledby="tituloMisListas">
+            <div class="card shadow-sm">
+              <div class="card-body">
+                <h2 class="h4 mb-3" id="tituloMisListas">Mis listas</h2>
+                <button class="btn btn-primary mb-3" type="button" id="nuevaLista">Crear una lista</button>
+                <div class="list-group" id="misListas"></div>
+              </div>
+            </div>
+          </section>
+          <div class="col-lg-8">
+            <section class="card shadow-sm mb-4" aria-labelledby="tituloFormularioLista">
+              <div class="card-body">
+                <h2 class="h4 mb-3" id="tituloFormularioLista">Nueva lista</h2>
+                <form id="formLista" method="post">
+                  <fieldset>
+                    <div class="mb-3">
+                      <label class="form-label" for="nombreLista">Nombre</label>
+                      <input class="form-control" id="nombreLista" name="nombre" maxlength="100" required />
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label" for="descripcionLista">Descripción</label>
+                      <textarea class="form-control" id="descripcionLista" name="descripcion" rows="3" maxlength="500"></textarea>
+                      <div class="form-text">Hasta 500 caracteres.</div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                      <button class="btn btn-primary" type="submit" id="guardarLista">Crear lista</button>
+                      <button class="btn btn-outline-danger" type="button" id="eliminarLista" hidden>Eliminar lista</button>
+                    </div>
+                  </fieldset>
+                </form>
+              </div>
+            </section>
+            <section id="detalleLista" aria-labelledby="tituloLibrosLista" hidden>
+              <h2 class="h4 mb-3" id="tituloLibrosLista">Libros de la lista</h2>
+              <p class="text-body-secondary">Para agregar libros, abre su detalle en el <a href="catalogo.html">catálogo</a>.</p>
+              <div class="row g-4" id="librosLista" aria-live="polite"></div>
+            </section>
+          </div>
+        </div>
+      </main>
+      <footer class="mt-5 py-3 text-center text-body-secondary border-top">Círculo Lector</footer>
+    </div>
+  </body>
+</html>

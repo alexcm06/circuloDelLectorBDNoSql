@@ -6,5 +6,7 @@ export const API = {
   Generos: `${API_BASE}/generos`,
   Editoriales: `${API_BASE}/editoriales`,
   Usuarios: `${API_BASE}/usuarios`,
-  Perfiles: `${API_BASE}/perfiles`
+  Perfiles: `${API_BASE}/perfiles`,
+  Lecturas: `${API_BASE}/lecturas`,
+  Listas: `${API_BASE}/listas`
 };

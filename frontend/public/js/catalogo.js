@@ -1,28 +1,18 @@
 
 import { API } from "./confi.js";
+import { escaparHTML, obtenerAutor, obtenerGenero, obtenerPortada, configurarPortadas } from "./libros.js";
+import { mostrarAccionesLectura } from "./lecturas.js";
+import { mostrarAccionesListas } from "./listas.js";
 
 let peticionLibros = null;
 let peticionDetalle = null;
 let temporizadorBusqueda;
 
-// Imagen alternativa para libros sin portada
-const PORTADA_DEFAULT =
-  "data:image/svg+xml;charset=UTF-8," +
-  encodeURIComponent(`
-    <svg xmlns="http://www.w3.org/2000/svg"
-         width="240" height="320">
-      <rect width="100%" height="100%" fill="#e9ecef"/>
-      <text x="50%" y="45%" text-anchor="middle"
-            font-size="48">📚</text>
-      <text x="50%" y="60%" text-anchor="middle"
-            font-size="16" fill="#6c757d">
-        Sin portada
-      </text>
-    </svg>
-  `);
-
 // Inicialización
 $(document).ready(function () {
+
+  const libro = new URLSearchParams(window.location.search).get("libro");
+  if (libro) verDetalleLibro(libro);
 
   cargarFiltros();
   consultarLibros();
@@ -64,34 +54,6 @@ $(document).ready(function () {
 
 });
 
-// Escapar datos antes de insertarlos en HTML
-function escaparHTML(valor) {
-  return String(valor ?? "").replace(
-    /[&<>"']/g,
-    caracter => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    })[caracter]
-  );
-}
-
-// Obtener el nombre de un autor
-function obtenerAutor(libro) {
-  return libro.autor?.nombre_completo ||
-         libro.autor?.nombre ||
-         "Autor no registrado";
-}
-
-// Obtener el nombre del género
-function obtenerGenero(libro) {
-  return libro.genero?.nombre_genero ||
-         libro.genero?.nombre ||
-         "Género no registrado";
-}
-
 // Obtener el nombre de la editorial
 function obtenerEditorial(libro) {
   return libro.editorialInfo?.nombre_editorial ||
@@ -112,42 +74,6 @@ function formatearPrecio(precio) {
   }
 
   return `$${numero.toFixed(2)}`;
-}
-
-// Obtener portada
-function obtenerPortada(libro) {
-  const url = libro.portadaUrl;
-
-  if (typeof url === "string" && url.trim()) {
-    try {
-      const direccion = new URL(url);
-
-      if (["http:", "https:"].includes(direccion.protocol)) {
-        return direccion.href;
-      }
-    } catch {
-      // URL inválida: utilizar imagen alternativa
-    }
-  }
-
-  return PORTADA_DEFAULT;
-}
-
-// Evitar imágenes rotas
-function configurarPortadas(contenedor) {
-  $(contenedor).find("img.portada-libro").each(function () {
-    const imagen = this;
-
-    const usarAlternativa = function () {
-      imagen.src = PORTADA_DEFAULT;
-    };
-
-    $(imagen).one("error", usarAlternativa);
-
-    if (imagen.complete && imagen.naturalWidth === 0) {
-      usarAlternativa();
-    }
-  });
 }
 
 // MÓDULO 05: CATÁLOGO
@@ -387,7 +313,7 @@ function renderizarCatalogo(libros) {
     contenedor.append(tarjeta);
   });
 
-  configurarPortadas(contenedor);
+  configurarPortadas(contenedor[0]);
 }
 
 // MÓDULO 08: DETALLE DEL LIBRO
@@ -538,6 +464,7 @@ function mostrarModalDetalle(libro) {
         <div id="accionesLectura"
              data-libro-id="${escaparHTML(libro._id)}">
         </div>
+        <div id="accionesListas" class="mt-4"></div>
 
       </div>
 
@@ -551,4 +478,6 @@ function mostrarModalDetalle(libro) {
   `);
 
   configurarPortadas("#cuerpoModalDetalle");
+  mostrarAccionesLectura(document.getElementById("accionesLectura"), libro._id);
+  mostrarAccionesListas(document.getElementById("accionesListas"), libro._id);
 }

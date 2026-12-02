@@ -6,17 +6,21 @@ const mongoose = require("mongoose");
 const Usuario = require("./models/Usuario");
 const Perfil = require("./models/Perfil");
 const Sesion = require("./models/Sesion");
+const Lectura = require("./models/Lectura");
+const ListaLectura = require("./models/ListaLectura");
 
 const libroRoutes = require("./routes/libroRoutes");
 const autorRoutes = require("./routes/autorRoutes");
 const generoRoutes = require("./routes/generoRoutes");
 const perfilRoutes = require("./routes/perfilRoutes");
 const usuarioRoutes = require("./routes/usuarioRoutes");
+const lecturaRoutes = require("./routes/lecturaRoutes");
+const listaRoutes = require("./routes/listaRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 const origenFrontend = process.env.FRONTEND_ORIGIN || "http://localhost:5002";
-const rutasCuenta = ["/api/usuarios", "/api/perfiles"];
+const rutasCuenta = ["/api/usuarios", "/api/perfiles", "/api/lecturas", "/api/listas"];
 
 app.use(rutasCuenta, cors({ origin: origenFrontend, credentials: true }), (req, res, next) => {
   res.set("Cache-Control", "no-store");
@@ -29,6 +33,8 @@ app.use(rutasCuenta, cors({ origin: origenFrontend, credentials: true }), (req, 
 
 app.use("/api/usuarios", usuarioRoutes);
 app.use("/api/perfiles", perfilRoutes);
+app.use("/api/lecturas", lecturaRoutes);
+app.use("/api/listas", listaRoutes);
 app.use(rutasCuenta, (error, req, res, next) => {
   if (res.headersSent) return next(error);
   if (error.code === 11000) {
@@ -59,7 +65,7 @@ app.use("/api/generos", generoRoutes);
 
 mongoose
   .connect(process.env.MONGO_URI)
-  .then(() => Promise.all([Usuario.init(), Perfil.init(), Sesion.init()]))
+  .then(() => Promise.all([Usuario.init(), Perfil.init(), Sesion.init(), Lectura.init(), ListaLectura.init()]))
   .then(() => {
     console.log("BD NoSQL conectada");
     app.listen(PORT, () => {
