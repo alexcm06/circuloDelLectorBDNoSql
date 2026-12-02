@@ -65,7 +65,11 @@ function iniciarPaginaAcceso() {
   if (parametros.has("registro")) {
     mostrarMensaje(aviso, "Cuenta creada. Ya puedes iniciar sesión.", "success");
   } else {
-    if (parametros.has("sesion")) mostrarMensaje(aviso, "Inicia sesión para acceder a tu cuenta.", "light");
+    if (parametros.has("eliminada")) {
+      mostrarMensaje(aviso, "Tu cuenta fue eliminada.", "success");
+    } else if (parametros.has("sesion")) {
+      mostrarMensaje(aviso, "Inicia sesión para acceder a tu cuenta.", "light");
+    }
     solicitar(`${API.Usuarios}/me`).then(() => window.location.replace("perfil.html")).catch(() => {});
   }
 
@@ -136,6 +140,9 @@ function iniciarPaginaPerfil() {
   const perfil = document.querySelector("#formPerfil");
   const preferencias = document.querySelector("#formPreferencias");
   const salir = document.querySelector("#formSalir");
+  const eliminar = document.querySelector("#formEliminarCuenta");
+  const titulo = document.querySelector("#tituloPagina");
+  const nombreBienvenida = document.createElement("strong");
   const contenido = document.querySelector("#contenidoPerfil");
   const estadoPagina = document.querySelector("#estadoPagina");
   const estadoGeneros = document.querySelector("#estadoGeneros");
@@ -147,6 +154,12 @@ function iniciarPaginaPerfil() {
   const datosPerfil = ["pais", "foto_url", "biografia"];
   let generos = [];
   let favoritos = [];
+
+  function mostrarCuenta(usuario) {
+    rellenar(cuenta, usuario, datosCuenta);
+    nombreBienvenida.textContent = usuario.nombre_usuario;
+    titulo.replaceChildren("Bienvenido, ", nombreBienvenida);
+  }
 
   function actualizarLista() {
     const hayOpciones = mostrarGeneros(listaGeneros, generos, favoritos);
@@ -174,7 +187,7 @@ function iniciarPaginaPerfil() {
         solicitar(`${API.Usuarios}/me`),
         solicitar(`${API.Perfiles}/me`)
       ]);
-      rellenar(cuenta, usuario, datosCuenta);
+      mostrarCuenta(usuario);
       rellenar(perfil, perfilGuardado, datosPerfil);
       favoritos = Array.isArray(perfilGuardado.generos_favoritos) ? perfilGuardado.generos_favoritos : [];
       estadoPagina.classList.add("d-none");
@@ -190,7 +203,7 @@ function iniciarPaginaPerfil() {
 
   alEnviar(cuenta, async (datos) => {
     const respuesta = await solicitar(`${API.Usuarios}/me`, { metodo: "PUT", datos: Object.fromEntries(datos) });
-    rellenar(cuenta, respuesta.data, datosCuenta);
+    mostrarCuenta(respuesta.data);
     return respuesta.mensaje;
   });
   alEnviar(perfil, async (datos) => {
@@ -210,6 +223,11 @@ function iniciarPaginaPerfil() {
   alEnviar(salir, async () => {
     await solicitar(`${API.Usuarios}/logout`, { metodo: "POST" });
     window.location.replace("index.html");
+  });
+  alEnviar(eliminar, async () => {
+    if (!window.confirm("¿Eliminar tu cuenta y tu perfil de forma permanente?")) return;
+    await solicitar(`${API.Usuarios}/me`, { metodo: "DELETE" });
+    window.location.replace("index.html?eliminada=1");
   });
 
   reintentarCuenta.addEventListener("click", cargarCuenta);

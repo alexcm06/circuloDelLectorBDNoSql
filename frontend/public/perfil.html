@@ -17,7 +17,7 @@
 
       <main>
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
-          <h1 class="m-0">Mi cuenta</h1>
+          <h1 class="m-0 text-break" id="tituloPagina">Mi cuenta</h1>
           <form id="formSalir" method="post" hidden>
             <fieldset><button class="btn btn-outline-secondary" type="submit">Cerrar sesión</button></fieldset>
             <div class="alert d-none mt-2 mb-0" data-mensaje role="status"></div>
@@ -92,6 +92,13 @@
               </section>
             </div>
           </div>
+
+          <form id="formEliminarCuenta" class="mt-4 pt-4 border-top" method="post">
+            <div class="alert d-none" data-mensaje role="status"></div>
+            <fieldset>
+              <button class="btn btn-outline-danger" type="submit">Eliminar mi cuenta</button>
+            </fieldset>
+          </form>
         </div>
       </main>
 

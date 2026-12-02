@@ -2,7 +2,9 @@ const express = require('express');
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const Usuario = require('../models/Usuario');
-const { iniciarSesion, cerrarSesion, exigirSesion, exigirAdmin } = require('../middleware/sesion');
+const Perfil = require('../models/Perfil');
+const Sesion = require('../models/Sesion');
+const { iniciarSesion, cerrarSesion, limpiarCookieSesion, exigirSesion, exigirAdmin } = require('../middleware/sesion');
 
 const router = express.Router();
 const formatoCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -70,6 +72,19 @@ async function actualizarCuenta(req, res) {
 }
 
 router.put('/me', actualizarCuenta);
+
+router.delete('/me', async (req, res) => {
+  const usuario_id = req.usuario._id;
+
+  await mongoose.connection.transaction(async (transaccion) => {
+    await Usuario.deleteOne({ _id: usuario_id }, { session: transaccion });
+    await Perfil.deleteMany({ usuario_id }, { session: transaccion });
+    await Sesion.deleteMany({ usuario_id }, { session: transaccion });
+  });
+
+  limpiarCookieSesion(res);
+  res.sendStatus(204);
+});
 
 router.get('/', exigirAdmin, async (req, res) => {
   res.json(await Usuario.find());

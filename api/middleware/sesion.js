@@ -36,8 +36,12 @@ async function iniciarSesion(req, res, usuario) {
 async function cerrarSesion(req, res) {
   const id = idSesion(req);
   if (id) await Sesion.deleteOne({ _id: id });
-  res.clearCookie(nombreCookie, opcionesCookie);
+  limpiarCookieSesion(res);
   res.sendStatus(204);
+}
+
+function limpiarCookieSesion(res) {
+  res.clearCookie(nombreCookie, opcionesCookie);
 }
 
 async function exigirSesion(req, res, next) {
@@ -60,4 +64,4 @@ function exigirAdmin(req, res, next) {
   next();
 }
 
-module.exports = { iniciarSesion, cerrarSesion, exigirSesion, exigirAdmin };
+module.exports = { iniciarSesion, cerrarSesion, limpiarCookieSesion, exigirSesion, exigirAdmin };
