@@ -2,13 +2,23 @@ const express = require('express');
 const mongoose = require('mongoose');
 const Calificacion = require('../models/Calificacion');
 const Libro = require('../models/Libro');
-const { exigirSesion, sesionOpcional } = require('../middleware/sesion');
+const Usuario = require('../models/Usuario');
+const { exigirSesion, exigirLector, sesionOpcional } = require('../middleware/sesion');
 
 const router = express.Router();
 
 async function calcularResumenLibro(libroId) {
   const [resumen] = await Calificacion.aggregate([
     { $match: { libro_id: new mongoose.Types.ObjectId(libroId) } },
+    {
+      $lookup: {
+        from: Usuario.collection.name,
+        localField: 'usuario_id',
+        foreignField: '_id',
+        as: 'cuenta'
+      }
+    },
+    { $match: { 'cuenta.rol': { $ne: 'admin' } } },
     {
       $group: {
         _id: '$libro_id',
@@ -65,7 +75,7 @@ router.get('/:libroId', sesionOpcional, async (req, res) => {
   const [existeLibro, resumen, propia] = await Promise.all([
     Libro.exists({ _id: libroId }),
     calcularResumenLibro(libroId),
-    req.usuario
+    req.usuario && req.usuario.rol !== 'admin'
       ? Calificacion.findOne({ usuario_id: req.usuario._id, libro_id: libroId }).select('puntuacion')
       : Promise.resolve(null)
   ]);
@@ -84,7 +94,7 @@ router.get('/:libroId', sesionOpcional, async (req, res) => {
 });
 
 // Módulo 14: Guardar o actualizar calificación (1 a 5 estrellas) sin duplicarla.
-router.put('/:libroId', exigirSesion, async (req, res) => {
+router.put('/:libroId', exigirSesion, exigirLector, async (req, res) => {
   const { libroId } = req.params;
   const puntuacion = req.body?.puntuacion;
 

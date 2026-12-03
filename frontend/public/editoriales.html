@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es" data-bs-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Editoriales | Círculo Lector</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous" />
+    <script src="js/menu.js" type="module"></script>
+    <script src="js/entidadesCatalogo.js" type="module"></script>
+  </head>
+  <body data-catalogo="editoriales">
+    <div class="container py-3">
+      <header class="mb-4"><div id="mimenupersonal"></div></header>
+      <main>
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+          <h1 class="mb-0" id="tituloEntidades">Editoriales</h1>
+          <button type="button" id="agregarEntidad" class="btn btn-primary d-none">Agregar editorial</button>
+        </div>
+        <p id="mensajeEntidad" class="alert alert-success d-none" role="status"></p>
+        <p id="estadoEntidades" class="alert alert-light" role="status">Cargando editoriales…</p>
+        <button type="button" id="reintentarEntidades" class="btn btn-outline-secondary" hidden>Reintentar</button>
+        <div id="tablaEntidades" class="table-responsive" hidden>
+          <table class="table table-striped align-middle" aria-labelledby="tituloEntidades">
+            <thead>
+              <tr>
+                <th scope="col">Nombre</th>
+                <th scope="col">País de origen</th>
+                <th scope="col">Año de fundación</th>
+                <th scope="col">Sitio web</th>
+                <th scope="col" id="columnaAcciones" class="text-end d-none">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="filasEntidades"></tbody>
+          </table>
+        </div>
+      </main>
+      <footer class="mt-5 py-3 text-center text-body-secondary border-top">Círculo Lector</footer>
+    </div>
+
+    <div class="modal fade" id="modalEntidad" tabindex="-1" aria-labelledby="tituloModalEntidad" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title h5" id="tituloModalEntidad">Agregar editorial</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <form id="formEntidad" class="modal-body" method="post">
+            <p class="alert d-none" data-mensaje role="status"></p>
+            <fieldset class="row g-3">
+              <div class="col-12">
+                <label for="editorialNombre" class="form-label">Nombre de la editorial</label>
+                <input id="editorialNombre" name="nombre_editorial" class="form-control" required />
+              </div>
+              <div class="col-sm-6">
+                <label for="editorialPais" class="form-label">País de origen</label>
+                <input id="editorialPais" name="pais_origen" class="form-control" />
+              </div>
+              <div class="col-sm-6">
+                <label for="editorialAnio" class="form-label">Año de fundación</label>
+                <input id="editorialAnio" name="anio_fundacion" type="number" class="form-control"
+                  step="1" min="-2147483648" max="2147483647" />
+              </div>
+              <div class="col-12">
+                <label for="editorialSitio" class="form-label">Sitio web</label>
+                <input id="editorialSitio" name="sitio_web" inputmode="url" class="form-control" />
+              </div>
+              <div class="col-12">
+                <button type="submit" class="btn btn-primary">Guardar editorial</button>
+              </div>
+            </fieldset>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+  </body>
+</html>

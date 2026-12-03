@@ -11,6 +11,10 @@ const generoSchema = new mongoose.Schema(
       type: String,
       trim: true
     },
+    nombres_anteriores: {
+      type: [String],
+      default: undefined
+    },
     descripcion: {
       type: String,
       default: ''

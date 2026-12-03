@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es" data-bs-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Usuarios Lectoras | Círculo Lector</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+      integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous" />
+    <script src="js/menu.js" type="module"></script>
+    <script src="js/usuariosLectores.js" type="module"></script>
+  </head>
+  <body>
+    <div class="container py-3">
+      <header class="mb-4"><div id="mimenupersonal"></div></header>
+      <main>
+        <h1 class="mb-4" id="tituloUsuarios">Usuarios Lectoras</h1>
+        <p class="alert alert-light" id="estadoUsuarios" role="status">Cargando usuarios lectores…</p>
+        <button class="btn btn-outline-secondary" type="button" id="reintentarUsuarios" hidden>Reintentar</button>
+        <div class="table-responsive" id="tablaUsuarios" hidden>
+          <table class="table table-striped align-middle" aria-labelledby="tituloUsuarios">
+            <thead>
+              <tr>
+                <th scope="col">Nombre de usuario</th>
+                <th scope="col">Correo</th>
+                <th scope="col">Estatus</th>
+              </tr>
+            </thead>
+            <tbody id="filasUsuarios"></tbody>
+          </table>
+        </div>
+      </main>
+      <footer class="mt-5 py-3 text-center text-body-secondary border-top">Círculo Lector</footer>
+    </div>
+  </body>
+</html>

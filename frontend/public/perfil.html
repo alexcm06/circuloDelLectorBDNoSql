@@ -6,7 +6,7 @@
     <title>Mi cuenta | Círculo Lector</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
       integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous" />
-    <script src="js/menu.js" defer></script>
+    <script src="js/menu.js" type="module"></script>
     <script src="js/cuenta.js" type="module"></script>
   </head>
   <body data-pagina="perfil">
@@ -16,13 +16,7 @@
       </header>
 
       <main>
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
-          <h1 class="m-0 text-break" id="tituloPagina">Mi cuenta</h1>
-          <form id="formSalir" method="post" hidden>
-            <fieldset><button class="btn btn-outline-secondary" type="submit">Cerrar sesión</button></fieldset>
-            <div class="alert d-none mt-2 mb-0" data-mensaje role="status"></div>
-          </form>
-        </div>
+        <h1 class="mb-4 text-break" id="tituloPagina">Mi cuenta</h1>
         <div id="estadoPagina" class="alert alert-light" role="status">Cargando tu cuenta…</div>
         <button class="btn btn-outline-secondary" id="reintentarCuenta" type="button" hidden>Reintentar</button>
 
@@ -49,7 +43,7 @@
                 </div>
               </section>
 
-              <section class="card shadow-sm" aria-labelledby="tituloPerfil">
+              <section class="card shadow-sm d-none" id="perfilLector" aria-labelledby="tituloPerfil">
                 <div class="card-body">
                   <h2 id="tituloPerfil" class="h4 mb-3">Perfil lector</h2>
                   <form id="formPerfil" method="post">
@@ -75,7 +69,7 @@
               </section>
             </div>
 
-            <div class="col-lg-5">
+            <div class="col-lg-5" id="preferenciasLector" hidden>
               <section class="card shadow-sm" aria-labelledby="tituloGeneros">
                 <div class="card-body">
                   <h2 id="tituloGeneros" class="h4 mb-3">Géneros favoritos</h2>

@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const Resena = require('../models/Resena');
 const Libro = require('../models/Libro');
 require('../models/Usuario');
-const { exigirSesion, sesionOpcional } = require('../middleware/sesion');
+const { exigirSesion, exigirLector, sesionOpcional } = require('../middleware/sesion');
 
 const router = express.Router();
 
@@ -47,15 +47,20 @@ router.get('/', sesionOpcional, async (req, res) => {
     return res.status(400).json({ mensaje: 'ID de libro no válido.' });
   }
 
-  const resenas = await Resena.find({ libro_id })
+  const esAdmin = req.usuario?.rol === 'admin';
+  const filtro = { libro_id };
+  if (esAdmin) filtro.usuario_id = { $ne: req.usuario._id };
+
+  const resenas = await Resena.find(filtro)
     .populate('usuario_id', 'nombre_usuario')
     .sort({ createdAt: -1, _id: -1 });
 
-  res.json(resenas.map((item) => formatearResena(item, req.usuario?._id)));
+  const usuarioAutor = esAdmin ? undefined : req.usuario?._id;
+  res.json(resenas.map((item) => formatearResena(item, usuarioAutor)));
 });
 
 // Módulo 13: Crear reseña propia.
-router.post('/', exigirSesion, async (req, res) => {
+router.post('/', exigirSesion, exigirLector, async (req, res) => {
   const { libro_id } = req.body ?? {};
   if (!mongoose.isObjectIdOrHexString(libro_id)) {
     return res.status(400).json({ mensaje: 'ID de libro no válido.' });
@@ -96,7 +101,7 @@ router.param('id', (req, res, next, id) => {
 });
 
 // Módulo 13: Editar reseña propia validando propiedad.
-router.put('/:id', exigirSesion, async (req, res) => {
+router.put('/:id', exigirSesion, exigirLector, async (req, res) => {
   const texto = validarTexto(req.body?.texto);
 
   const resena = await Resena.findOneAndUpdate(
@@ -120,7 +125,7 @@ router.put('/:id', exigirSesion, async (req, res) => {
 });
 
 // Módulo 13: Eliminar reseña propia validando propiedad.
-router.delete('/:id', exigirSesion, async (req, res) => {
+router.delete('/:id', exigirSesion, exigirLector, async (req, res) => {
   const resena = await Resena.findOneAndDelete({
     _id: req.params.id,
     usuario_id: req.usuario._id

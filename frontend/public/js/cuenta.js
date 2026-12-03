@@ -1,5 +1,6 @@
 import { API } from "./confi.js";
 import { solicitar } from "./http.js";
+import { obtenerUsuarioActual } from "./sesion.js";
 
 const pagina = document.body.dataset.pagina;
 
@@ -9,9 +10,9 @@ function mostrarMensaje(elemento, mensaje, tipo) {
   elemento.textContent = mensaje;
 }
 
-function volverAlInicio(error) {
+function redirigirAlAcceso(error) {
   if (error.estado !== 401 || pagina !== "perfil") return false;
-  window.location.replace("index.html?sesion=1");
+  window.location.replace("login.html?sesion=1");
   return true;
 }
 
@@ -29,7 +30,7 @@ function alEnviar(formulario, tarea) {
       const mensaje = await tarea(datos);
       if (mensaje) mostrarMensaje(aviso, mensaje, "success");
     } catch (error) {
-      if (!volverAlInicio(error)) mostrarMensaje(aviso, error.message, "danger");
+      if (!redirigirAlAcceso(error)) mostrarMensaje(aviso, error.message, "danger");
     } finally {
       campos.disabled = false;
     }
@@ -49,12 +50,12 @@ function iniciarPaginaAcceso() {
     } else if (parametros.has("sesion")) {
       mostrarMensaje(aviso, "Inicia sesión para acceder a tu cuenta.", "light");
     }
-    solicitar(`${API.Usuarios}/me`).then(() => window.location.replace("perfil.html")).catch(() => {});
+    obtenerUsuarioActual().then(() => window.location.replace("index.html")).catch(() => {});
   }
 
   alEnviar(formulario, async (datos) => {
     await solicitar(`${API.Usuarios}/login`, { metodo: "POST", datos: Object.fromEntries(datos) });
-    window.location.replace("perfil.html");
+    window.location.replace("index.html");
   });
 }
 
@@ -64,7 +65,7 @@ function iniciarPaginaRegistro() {
     if (cuenta.contrasena !== confirmacion) throw new Error("Las contraseñas deben coincidir.");
 
     await solicitar(API.Usuarios, { metodo: "POST", datos: cuenta });
-    window.location.replace("index.html?registro=1");
+    window.location.replace("login.html?registro=1");
   });
 }
 
@@ -75,10 +76,14 @@ function rellenar(formulario, valores, nombres) {
 function mostrarGeneros(lista, generos, favoritos) {
   const activos = new Map();
   const nombres = new Map();
+  const idsPorNombre = new Map();
   for (const genero of generos) {
     const nombre = genero.nombre_genero || genero.nombre;
     if (!nombre) continue;
     nombres.set(genero._id, nombre);
+    for (const nombreGuardado of [genero.nombre, ...(genero.nombres_anteriores || [])]) {
+      if (nombreGuardado && !idsPorNombre.has(nombreGuardado)) idsPorNombre.set(nombreGuardado, genero._id);
+    }
     if (genero.activo !== false) activos.set(genero._id, nombre);
   }
 
@@ -87,7 +92,7 @@ function mostrarGeneros(lista, generos, favoritos) {
     for (const [id, nombre] of activos) {
       if (nombre === valor) return id;
     }
-    return valor;
+    return idsPorNombre.get(valor) ?? valor;
   }));
 
   lista.replaceChildren();
@@ -118,11 +123,12 @@ function iniciarPaginaPerfil() {
   const cuenta = document.querySelector("#formCuenta");
   const perfil = document.querySelector("#formPerfil");
   const preferencias = document.querySelector("#formPreferencias");
-  const salir = document.querySelector("#formSalir");
   const eliminar = document.querySelector("#formEliminarCuenta");
   const titulo = document.querySelector("#tituloPagina");
   const nombreBienvenida = document.createElement("strong");
   const contenido = document.querySelector("#contenidoPerfil");
+  const perfilLector = document.querySelector("#perfilLector");
+  const preferenciasLector = document.querySelector("#preferenciasLector");
   const estadoPagina = document.querySelector("#estadoPagina");
   const estadoGeneros = document.querySelector("#estadoGeneros");
   const reintentarCuenta = document.querySelector("#reintentarCuenta");
@@ -162,19 +168,21 @@ function iniciarPaginaPerfil() {
     reintentarCuenta.hidden = true;
     mostrarMensaje(estadoPagina, "Cargando tu cuenta…", "light");
     try {
-      const [usuario, perfilGuardado] = await Promise.all([
-        solicitar(`${API.Usuarios}/me`),
-        solicitar(`${API.Perfiles}/me`)
-      ]);
+      const usuario = await obtenerUsuarioActual();
+      const esAdmin = usuario.rol === "admin";
+      if (!esAdmin) {
+        const perfilGuardado = await solicitar(`${API.Perfiles}/me`);
+        rellenar(perfil, perfilGuardado, datosPerfil);
+        favoritos = Array.isArray(perfilGuardado.generos_favoritos) ? perfilGuardado.generos_favoritos : [];
+      }
       mostrarCuenta(usuario);
-      rellenar(perfil, perfilGuardado, datosPerfil);
-      favoritos = Array.isArray(perfilGuardado.generos_favoritos) ? perfilGuardado.generos_favoritos : [];
       estadoPagina.classList.add("d-none");
+      perfilLector.classList.toggle("d-none", esAdmin);
+      preferenciasLector.hidden = esAdmin;
       contenido.hidden = false;
-      salir.hidden = false;
-      await cargarGeneros();
+      if (!esAdmin) await cargarGeneros();
     } catch (error) {
-      if (volverAlInicio(error)) return;
+      if (redirigirAlAcceso(error)) return;
       mostrarMensaje(estadoPagina, error.message, "danger");
       reintentarCuenta.hidden = false;
     }
@@ -199,14 +207,10 @@ function iniciarPaginaPerfil() {
     actualizarLista();
     return respuesta.mensaje;
   });
-  alEnviar(salir, async () => {
-    await solicitar(`${API.Usuarios}/logout`, { metodo: "POST" });
-    window.location.replace("index.html");
-  });
   alEnviar(eliminar, async () => {
     if (!window.confirm("¿Eliminar tu cuenta y tu perfil de forma permanente?")) return;
     await solicitar(`${API.Usuarios}/me`, { metodo: "DELETE" });
-    window.location.replace("index.html?eliminada=1");
+    window.location.replace("login.html?eliminada=1");
   });
 
   reintentarCuenta.addEventListener("click", cargarCuenta);
@@ -214,6 +218,6 @@ function iniciarPaginaPerfil() {
   cargarCuenta();
 }
 
-if (pagina === "inicio") iniciarPaginaAcceso();
+if (pagina === "login") iniciarPaginaAcceso();
 if (pagina === "registro") iniciarPaginaRegistro();
 if (pagina === "perfil") iniciarPaginaPerfil();

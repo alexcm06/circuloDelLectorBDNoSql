@@ -9,7 +9,7 @@ function mensaje(elemento, texto, tipo = "danger") {
 
 function pedirAcceso(elemento) {
   elemento.className = "alert alert-info";
-  elemento.innerHTML = '<a class="alert-link" href="index.html?sesion=1">Inicia sesión</a> para consultar y organizar tus listas.';
+  elemento.innerHTML = '<a class="alert-link" href="login.html?sesion=1">Inicia sesión</a> para consultar y organizar tus listas.';
 }
 
 // Se llama desde el detalle del catálogo; no modifica las lecturas del usuario.

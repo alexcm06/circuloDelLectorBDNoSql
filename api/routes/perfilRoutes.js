@@ -2,11 +2,12 @@ const express = require('express');
 const mongoose = require('mongoose');
 const Perfil = require('../models/Perfil');
 const Genero = require('../models/Genero');
-const { exigirSesion, exigirAdmin } = require('../middleware/sesion');
+const { exigirSesion, exigirAdmin, exigirLector } = require('../middleware/sesion');
 
 const router = express.Router();
 
 router.use(exigirSesion);
+router.use('/me', exigirLector);
 
 router.get('/me', async (req, res) => {
   const perfil = await Perfil.findOne({ usuario_id: req.usuario._id });

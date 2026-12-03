@@ -9,6 +9,8 @@ function formatearCalificacion(promedio) {
 }
 
 function descripcionOrigen({ origen, sesion_activa: sesionActiva, generos = [] }) {
+  if (origen === "catalogo_admin") return "Títulos destacados del catálogo.";
+
   if (origen === "preferencias") {
     const badges = generos
       .map((nombre) => `<span class="badge bg-primary-subtle text-primary-emphasis me-1">${escaparHTML(nombre)}</span>`)
@@ -34,52 +36,37 @@ function descripcionOrigen({ origen, sesion_activa: sesionActiva, generos = [] }
     `;
   }
 
-  return `
-    <span><a href="index.html?sesion=1">Inicia sesión</a> y elige tus géneros favoritos para recibir sugerencias personalizadas.</span>
-  `;
+  return "Inicia sesión y elige tus géneros favoritos para recibir sugerencias personalizadas.";
 }
 
-// Módulo 16: Recomendaciones en el catálogo basadas en los géneros favoritos del perfil.
-export async function cargarRecomendaciones(contenedor, { alAbrirDetalle = () => {}, limite = 4 } = {}) {
-  if (!contenedor) return;
-
-  contenedor.innerHTML = `
-    <div class="card shadow-sm border-0 bg-body-tertiary">
-      <div class="card-body py-3 text-body-secondary small">
-        Cargando recomendaciones...
-      </div>
-    </div>
-  `;
+async function cargarRecomendaciones() {
+  const contenedor = document.getElementById("contenidoRecomendaciones");
+  const titulo = document.getElementById("tituloRecomendaciones");
+  const enlaceAcceso = document.getElementById("enlaceIniciarSesion");
+  contenedor.innerHTML = '<p class="text-body-secondary mb-0" role="status">Cargando recomendaciones…</p>';
 
   try {
-    const respuesta = await solicitar(`${API.Recomendaciones}?limite=${encodeURIComponent(limite)}`);
-    const libros = Array.isArray(respuesta.libros) ? respuesta.libros : [];
+    const respuesta = await solicitar(API.Recomendaciones);
+    if (respuesta.sesion_activa) {
+      enlaceAcceso.classList.add("d-none");
+      if (respuesta.origen !== "catalogo_admin") titulo.textContent = "Recomendados para ti";
+    }
 
+    const libros = Array.isArray(respuesta.libros) ? respuesta.libros : [];
     if (!libros.length) {
-      contenedor.replaceChildren();
+      contenedor.innerHTML = '<p class="text-body-secondary mb-0" role="status">Por ahora no hay libros recomendados.</p>';
       return;
     }
 
-    const titulo = respuesta.origen === "preferencias"
-      ? "Recomendados para ti"
-      : "Lecturas recomendadas";
-
     contenedor.innerHTML = `
-      <div class="card shadow-sm seccion-recomendaciones">
-        <div class="card-body">
-          <div class="mb-3">
-            <h2 id="tituloRecomendaciones" class="h4 mb-1">${titulo}</h2>
-            <p class="text-body-secondary mb-0 small">${descripcionOrigen(respuesta)}</p>
-          </div>
-          <div class="row g-3" data-grid-recomendaciones></div>
-        </div>
-      </div>
+      <p class="text-body-secondary small">${descripcionOrigen(respuesta)}</p>
+      <div class="row g-3" data-grid-recomendaciones></div>
     `;
 
     const grid = contenedor.querySelector("[data-grid-recomendaciones]");
 
     for (const libro of libros) {
-      const id = escaparHTML(libro._id);
+      const id = encodeURIComponent(libro._id);
       const tituloLibro = escaparHTML(libro.titulo || "Sin título");
       const autor = escaparHTML(obtenerAutor(libro));
       const genero = escaparHTML(obtenerGenero(libro));
@@ -89,7 +76,7 @@ export async function cargarRecomendaciones(contenedor, { alAbrirDetalle = () =>
       const columna = document.createElement("div");
       columna.className = "col-sm-6 col-md-4 col-lg-3";
       columna.innerHTML = `
-        <article class="card h-100 shadow-sm tarjeta-libro tarjeta-recomendado">
+        <article class="card h-100 shadow-sm tarjeta-libro">
           <div class="contenedor-portada contenedor-portada-compacta">
             <img
               src="${portada}"
@@ -102,19 +89,11 @@ export async function cargarRecomendaciones(contenedor, { alAbrirDetalle = () =>
             <span class="badge bg-primary-subtle text-primary-emphasis mb-2 align-self-start">${genero}</span>
             <h3 class="card-title h6 mb-1">${tituloLibro}</h3>
             <p class="text-secondary small mb-2">${autor}</p>
-            <p class="text-warning small mb-3" data-promedio-libro="${id}">★ ${calificacion}</p>
-            <button
-              type="button"
-              class="btn btn-sm btn-outline-primary mt-auto btn-detalle-recomendado"
-              data-id="${id}"
-            >Ver detalle</button>
+            <p class="text-warning small mb-3">★ ${calificacion}</p>
+            <a class="btn btn-sm btn-outline-primary mt-auto" href="catalogo.html?libro=${id}">Ver detalle</a>
           </div>
         </article>
       `;
-
-      columna.querySelector(".btn-detalle-recomendado").addEventListener("click", () => {
-        alAbrirDetalle(libro._id);
-      });
 
       grid.append(columna);
     }
@@ -122,6 +101,8 @@ export async function cargarRecomendaciones(contenedor, { alAbrirDetalle = () =>
     configurarPortadas(grid);
   } catch (error) {
     console.error("Error al cargar recomendaciones:", error);
-    contenedor.replaceChildren();
+    contenedor.innerHTML = '<p class="text-body-secondary mb-0" role="status">No se pudieron cargar las recomendaciones.</p>';
   }
 }
+
+cargarRecomendaciones();

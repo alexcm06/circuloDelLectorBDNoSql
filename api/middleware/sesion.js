@@ -73,4 +73,11 @@ function exigirAdmin(req, res, next) {
   next();
 }
 
-module.exports = { iniciarSesion, cerrarSesion, limpiarCookieSesion, exigirSesion, sesionOpcional, exigirAdmin };
+function exigirLector(req, res, next) {
+  if (req.usuario.rol === 'admin') {
+    return res.status(403).json({ mensaje: 'Esta función está disponible para cuentas lectoras.' });
+  }
+  next();
+}
+
+module.exports = { iniciarSesion, cerrarSesion, limpiarCookieSesion, exigirSesion, sesionOpcional, exigirAdmin, exigirLector };

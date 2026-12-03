@@ -43,7 +43,7 @@ function renderizarEstrellasVisuales(promedio) {
 }
 
 // Módulos 13, 14 y 15: Calificaciones, Reseñas propias y Opiniones de lectores.
-export async function mostrarSeccionResenas(contenedor, libroId, { alActualizarPromedio = () => {} } = {}) {
+export async function mostrarSeccionResenas(contenedor, libroId, { alActualizarPromedio = () => {}, soloLectura = false } = {}) {
   if (!contenedor || !libroId) return;
 
   contenedor.classList.add("mt-4", "pt-4", "border-top");
@@ -52,7 +52,7 @@ export async function mostrarSeccionResenas(contenedor, libroId, { alActualizarP
       <div class="spinner-border spinner-border-sm text-primary me-2" role="status">
         <span class="visually-hidden">Cargando...</span>
       </div>
-      Cargando calificaciones y opiniones...
+      Cargando calificaciones y opiniones…
     </div>
   `;
 
@@ -77,19 +77,19 @@ export async function mostrarSeccionResenas(contenedor, libroId, { alActualizarP
         <div class="card-body">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
-              <h5 class="mb-1">Calificación del libro</h5>
+              <h5 class="mb-1">${soloLectura ? "Calificaciones de lectores" : "Calificación del libro"}</h5>
               <p class="mb-0" data-resumen-calificacion>
                 <span class="text-warning fs-5 me-1" aria-hidden="true" data-estrellas-promedio></span>
                 <span class="fw-semibold" data-texto-promedio></span>
               </p>
             </div>
-            <div data-bloque-votar></div>
+            ${soloLectura ? "" : "<div data-bloque-votar></div>"}
           </div>
-          <div class="alert d-none mt-3 mb-0" data-mensaje-calificacion role="status"></div>
+          ${soloLectura ? "" : '<div class="alert d-none mt-3 mb-0" data-mensaje-calificacion role="status"></div>'}
         </div>
       </div>
 
-      <div class="mb-4" data-bloque-nueva-resena></div>
+      ${soloLectura ? "" : '<div class="mb-4" data-bloque-nueva-resena></div>'}
 
       <div>
         <div class="d-flex justify-content-between align-items-center mb-3">
@@ -103,6 +103,14 @@ export async function mostrarSeccionResenas(contenedor, libroId, { alActualizarP
 
     const elEstrellasPromedio = contenedor.querySelector("[data-estrellas-promedio]");
     const elTextoPromedio = contenedor.querySelector("[data-texto-promedio]");
+
+    function actualizarResumenCalificacion() {
+      elEstrellasPromedio.textContent = renderizarEstrellasVisuales(promedioActual);
+      elTextoPromedio.textContent = textoPromedio(promedioActual, totalCalificaciones);
+      alActualizarPromedio(promedioActual, totalCalificaciones);
+    }
+    actualizarResumenCalificacion();
+
     const bloqueVotar = contenedor.querySelector("[data-bloque-votar]");
     const avisoCalificacion = contenedor.querySelector("[data-mensaje-calificacion]");
     const bloqueNuevaResena = contenedor.querySelector("[data-bloque-nueva-resena]");
@@ -110,17 +118,11 @@ export async function mostrarSeccionResenas(contenedor, libroId, { alActualizarP
     const avisoLista = contenedor.querySelector("[data-mensaje-lista]");
     const listaContenedor = contenedor.querySelector("[data-lista-resenas]");
 
-    function actualizarResumenCalificacion() {
-      elEstrellasPromedio.textContent = renderizarEstrellasVisuales(promedioActual);
-      elTextoPromedio.textContent = textoPromedio(promedioActual, totalCalificaciones);
-      alActualizarPromedio(promedioActual, totalCalificaciones);
-    }
-
     function pintarSelectorEstrellas() {
       if (!sesionActiva) {
         bloqueVotar.innerHTML = `
           <div class="small text-body-secondary">
-            <a href="index.html?sesion=1">Inicia sesión</a> para calificar de 1 a 5 estrellas.
+            <a href="login.html?sesion=1">Inicia sesión</a> para calificar de 1 a 5 estrellas.
           </div>
         `;
         return;
@@ -209,7 +211,7 @@ export async function mostrarSeccionResenas(contenedor, libroId, { alActualizarP
       if (!sesionActiva) {
         bloqueNuevaResena.innerHTML = `
           <div class="alert alert-info mb-0">
-            <a class="alert-link" href="index.html?sesion=1">Inicia sesión</a> para escribir, editar o eliminar tus reseñas.
+            <a class="alert-link" href="login.html?sesion=1">Inicia sesión</a> para escribir, editar o eliminar tus reseñas.
           </div>
         `;
         return;
@@ -294,18 +296,19 @@ export async function mostrarSeccionResenas(contenedor, libroId, { alActualizarP
 
       const fecha = formatearFecha(resena.createdAt);
       const indicadorEditada = resena.editada ? " · editada" : "";
+      const puedeEditar = !soloLectura && resena.es_propia;
 
       articulo.innerHTML = `
         <div class="card-body">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
             <div class="d-flex flex-wrap align-items-center gap-2">
               <strong data-autor></strong>
-              ${resena.es_propia ? '<span class="badge bg-primary-subtle text-primary-emphasis">Tu reseña</span>' : ""}
+              ${puedeEditar ? '<span class="badge bg-primary-subtle text-primary-emphasis">Tu reseña</span>' : ""}
             </div>
             <small class="text-body-secondary">${escaparHTML(fecha)}${indicadorEditada}</small>
           </div>
           <p class="mb-0 texto-resena" data-texto></p>
-          ${resena.es_propia ? `
+          ${puedeEditar ? `
             <div class="d-flex flex-wrap gap-2 mt-3" data-acciones-resena>
               <button type="button" class="btn btn-sm btn-outline-primary" data-editar>Editar</button>
               <button type="button" class="btn btn-sm btn-outline-danger" data-eliminar>Eliminar</button>
@@ -317,7 +320,7 @@ export async function mostrarSeccionResenas(contenedor, libroId, { alActualizarP
       articulo.querySelector("[data-autor]").textContent = resena.autor || "Lector";
       articulo.querySelector("[data-texto]").textContent = resena.texto;
 
-      if (!resena.es_propia) return articulo;
+      if (!puedeEditar) return articulo;
 
       const btnEditar = articulo.querySelector("[data-editar]");
       const btnEliminar = articulo.querySelector("[data-eliminar]");
@@ -434,7 +437,7 @@ export async function mostrarSeccionResenas(contenedor, libroId, { alActualizarP
       if (!resenas.length) {
         listaContenedor.innerHTML = `
           <div class="alert alert-light border text-center mb-0">
-            Todavía no hay reseñas para este libro. ¡Sé el primero en compartir tu opinión!
+            Todavía no hay reseñas para este libro.${soloLectura ? "" : " ¡Sé el primero en compartir tu opinión!"}
           </div>
         `;
         return;
@@ -445,9 +448,10 @@ export async function mostrarSeccionResenas(contenedor, libroId, { alActualizarP
       }
     }
 
-    actualizarResumenCalificacion();
-    pintarSelectorEstrellas();
-    pintarFormularioNuevaResena();
+    if (!soloLectura) {
+      pintarSelectorEstrellas();
+      pintarFormularioNuevaResena();
+    }
     pintarListaResenas();
   } catch (error) {
     if (contenedor.dataset.libroId !== String(libroId)) return;
@@ -459,7 +463,7 @@ export async function mostrarSeccionResenas(contenedor, libroId, { alActualizarP
       </div>
     `;
     contenedor.querySelector("[data-reintentar]").addEventListener("click", () => {
-      mostrarSeccionResenas(contenedor, libroId, { alActualizarPromedio });
+      mostrarSeccionResenas(contenedor, libroId, { alActualizarPromedio, soloLectura });
     });
   }
 }

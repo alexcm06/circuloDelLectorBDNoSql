@@ -51,19 +51,15 @@
           </p>
         </div>
 
-        <span id="contadorLibros"
-              class="badge bg-secondary fs-6"
-              aria-live="polite">
-          0 libros
-        </span>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span id="contadorLibros" class="badge bg-secondary fs-6" aria-live="polite">0 libros</span>
+          <button type="button" id="btnAgregarLibro" class="btn btn-primary d-none">Agregar libro</button>
+        </div>
 
       </div>
 
-      <!-- Módulo 16: Recomendaciones -->
-      <section id="seccionRecomendaciones"
-               class="mb-4"
-               aria-labelledby="tituloRecomendaciones">
-      </section>
+      <div id="estadoCatalogo" class="alert alert-success d-none" role="status"></div>
+      <div id="errorEliminarLibro" class="alert alert-danger d-none" role="alert"></div>
 
       <!-- Buscador y filtros -->
       <div class="card mb-4 shadow-sm">
@@ -193,7 +189,60 @@
         <div class="modal-body" id="cuerpoModalDetalle">
         </div>
 
+        <form id="formLibro" class="modal-body d-none" method="post">
+          <p class="alert d-none" data-mensaje role="status"></p>
+          <fieldset disabled>
+            <div class="row g-3">
+              <div class="col-12">
+                <label for="libroTitulo" class="form-label">Título</label>
+                <input id="libroTitulo" name="titulo" class="form-control" required />
+              </div>
+              <div class="col-md-6">
+                <label for="libroAutor" class="form-label">Autor</label>
+                <select id="libroAutor" name="autor" class="form-select" required></select>
+              </div>
+              <div class="col-md-6">
+                <label for="libroGenero" class="form-label">Género</label>
+                <select id="libroGenero" name="genero" class="form-select" required></select>
+              </div>
+              <div class="col-md-6">
+                <label for="libroEditorial" class="form-label">Editorial</label>
+                <select id="libroEditorial" name="editorial" class="form-select"></select>
+              </div>
+              <div class="col-md-6">
+                <label for="libroIsbn" class="form-label">ISBN</label>
+                <input id="libroIsbn" name="isbn" class="form-control" />
+              </div>
+              <div class="col-md-4">
+                <label for="libroAnio" class="form-label">Año de publicación</label>
+                <input id="libroAnio" name="anio_publicacion" class="form-control" type="number" step="any" />
+              </div>
+              <div class="col-md-4">
+                <label for="libroPrecio" class="form-label">Precio</label>
+                <input id="libroPrecio" name="precio" class="form-control" type="number" step="any" />
+              </div>
+              <div class="col-md-4">
+                <label for="libroStock" class="form-label">Unidades en stock</label>
+                <input id="libroStock" name="stock" class="form-control" type="number" step="any" />
+              </div>
+              <div class="col-12">
+                <label for="libroPortada" class="form-label">URL de la portada</label>
+                <input id="libroPortada" name="portadaUrl" class="form-control" inputmode="url" />
+              </div>
+              <div class="col-12">
+                <label for="libroSinopsis" class="form-label">Sinopsis</label>
+                <textarea id="libroSinopsis" name="sinopsis" class="form-control" rows="4"></textarea>
+              </div>
+              <div class="col-12">
+                <button class="btn btn-primary" type="submit">Guardar libro</button>
+              </div>
+            </div>
+          </fieldset>
+        </form>
+
         <div class="modal-footer">
+
+          <button type="button" id="btnEditarLibro" class="btn btn-primary d-none">Editar libro</button>
 
           <button
             type="button"
@@ -219,7 +268,7 @@
   ></script>
 
   <!-- Menú existente -->
-  <script src="js/menu.js" defer></script>
+  <script src="js/menu.js" type="module"></script>
 
   <!-- Catálogo -->
   <script type="module" src="js/catalogo.js"></script>

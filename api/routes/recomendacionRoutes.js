@@ -35,6 +35,7 @@ async function resolverGenerosFavoritos(favoritos) {
   if (nombresDirectos.length) {
     condiciones.push({ nombre_genero: { $in: nombresDirectos } });
     condiciones.push({ nombre: { $in: nombresDirectos } });
+    condiciones.push({ nombres_anteriores: { $in: nombresDirectos } });
   }
 
   const generosEncontrados = condiciones.length
@@ -57,8 +58,9 @@ router.get('/', sesionOpcional, async (req, res) => {
     : 4;
 
   const sesionActiva = Boolean(req.usuario);
+  const esAdmin = req.usuario?.rol === 'admin';
 
-  if (sesionActiva) {
+  if (sesionActiva && !esAdmin) {
     const perfil = await Perfil.findOne({ usuario_id: req.usuario._id }).select('generos_favoritos');
     const { ids, nombres } = await resolverGenerosFavoritos(perfil?.generos_favoritos);
 
@@ -86,7 +88,7 @@ router.get('/', sesionOpcional, async (req, res) => {
 
   const librosCatalogo = await consultarLibrosOrdenados({}, limite);
   res.json({
-    origen: 'catalogo',
+    origen: esAdmin ? 'catalogo_admin' : 'catalogo',
     sesion_activa: sesionActiva,
     generos: [],
     libros: librosCatalogo

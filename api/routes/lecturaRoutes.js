@@ -4,7 +4,7 @@ const Lectura = require('../models/Lectura');
 const Libro = require('../models/Libro');
 require('../models/Autor');
 require('../models/Genero');
-const { exigirSesion } = require('../middleware/sesion');
+const { exigirSesion, exigirLector } = require('../middleware/sesion');
 
 const router = express.Router();
 const estados = ['pendiente', 'en_lectura', 'leido'];
@@ -17,7 +17,7 @@ const datosLibro = {
   ]
 };
 
-router.use(exigirSesion);
+router.use(exigirSesion, exigirLector);
 
 router.get('/', async (req, res) => {
   const { estado, libro_id } = req.query;

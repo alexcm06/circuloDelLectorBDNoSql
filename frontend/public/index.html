@@ -3,48 +3,35 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Iniciar sesión | Círculo Lector</title>
+    <title>Inicio | Círculo Lector</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
       integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous" />
-    <script src="js/menu.js" defer></script>
-    <script src="js/cuenta.js" type="module"></script>
+    <link rel="stylesheet" href="css/catalogo.css" />
+    <script src="js/menu.js" type="module"></script>
+    <script src="js/recomendaciones.js" type="module"></script>
   </head>
-  <body data-pagina="inicio">
+  <body>
     <div class="container py-3">
       <header class="mb-4">
         <div id="mimenupersonal"></div>
       </header>
 
       <main>
-        <div class="row justify-content-center">
-          <section class="col-md-8 col-lg-6 col-xl-5" aria-labelledby="titulo">
-            <h1 id="titulo" class="mb-4">Iniciar sesión</h1>
-            <div class="card shadow-sm">
-              <div class="card-body">
-                <form id="formInicio" method="post">
-                  <div class="alert d-none" data-mensaje role="status"></div>
-                  <fieldset>
-                    <div class="mb-3">
-                      <label class="form-label" for="correo">Correo electrónico</label>
-                      <input class="form-control" type="email" id="correo" name="correo" autocomplete="username" maxlength="254" required />
-                    </div>
-                    <div class="mb-4">
-                      <label class="form-label" for="contrasena">Contraseña</label>
-                      <input class="form-control" type="password" id="contrasena" name="contrasena" autocomplete="current-password" required />
-                    </div>
-                    <button class="btn btn-primary w-100" type="submit">Iniciar sesión</button>
-                  </fieldset>
-                </form>
-
-                <p class="text-center mt-4 mb-0">¿Primera vez en Círculo Lector? <a href="registro.html">Crear cuenta</a></p>
-              </div>
-            </div>
-          </section>
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+          <h1 class="mb-0">Círculo Lector</h1>
+          <a id="enlaceIniciarSesion" class="btn btn-primary" href="login.html">Iniciar sesión</a>
         </div>
+
+        <section class="card shadow-sm" aria-labelledby="tituloRecomendaciones">
+          <div class="card-body">
+            <h2 id="tituloRecomendaciones" class="h4 mb-3">Lecturas recomendadas</h2>
+            <div id="contenidoRecomendaciones"></div>
+          </div>
+        </section>
       </main>
 
       <footer class="mt-5 py-3 text-center text-body-secondary border-top">
-        Círculo Lector
+        Círculo Lector - Grupo 7
       </footer>
     </div>
   </body>

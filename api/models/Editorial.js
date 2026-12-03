@@ -17,7 +17,7 @@ const editorialSchema = new mongoose.Schema(
       default: ''
     },
     anio_fundacion: {
-      type: Number
+      type: mongoose.Schema.Types.Int32
     }
   },
   {

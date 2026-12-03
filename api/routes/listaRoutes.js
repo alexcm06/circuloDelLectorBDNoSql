@@ -4,7 +4,7 @@ const ListaLectura = require('../models/ListaLectura');
 const Libro = require('../models/Libro');
 require('../models/Autor');
 require('../models/Genero');
-const { exigirSesion } = require('../middleware/sesion');
+const { exigirSesion, exigirLector } = require('../middleware/sesion');
 
 const router = express.Router();
 const datosLibros = {
@@ -28,7 +28,7 @@ function propia(req) {
   return { _id: req.params.id, usuario_id: req.usuario._id };
 }
 
-router.use(exigirSesion);
+router.use(exigirSesion, exigirLector);
 
 router.param('id', (req, res, next, id) => {
   if (!mongoose.isObjectIdOrHexString(id)) return res.status(400).json({ mensaje: 'ID de lista no válido.' });

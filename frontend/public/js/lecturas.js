@@ -19,7 +19,7 @@ function mostrarAcceso(contenedor) {
   const aviso = document.createElement("div");
   aviso.className = "alert alert-info";
   const enlace = document.createElement("a");
-  enlace.href = "index.html?sesion=1";
+  enlace.href = "login.html?sesion=1";
   enlace.textContent = "Inicia sesión";
   enlace.className = "alert-link";
   aviso.append(enlace, " para guardar y consultar tus lecturas.");
