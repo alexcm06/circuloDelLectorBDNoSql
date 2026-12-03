@@ -62,12 +62,59 @@
     overflow-wrap: anywhere;
 }
 
+/* Módulos 13, 14, 15 y 16: Estrellas, reseñas y recomendaciones */
+
+.estrellas-selector {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+}
+
+.btn-estrella {
+    border: 0;
+    background: transparent;
+    color: var(--bs-secondary-color);
+    font-size: 1.75rem;
+    line-height: 1;
+    padding: 0.1rem 0.2rem;
+    cursor: pointer;
+    transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.btn-estrella.activa,
+.btn-estrella:hover,
+.btn-estrella:focus-visible {
+    color: #f59f00;
+}
+
+.btn-estrella:hover {
+    transform: scale(1.12);
+}
+
+.btn-estrella:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.texto-resena {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.contenedor-portada-compacta {
+    height: 190px;
+}
+
 /* Adaptación para dispositivos móviles */
 
 @media (max-width: 576px) {
 
     .contenedor-portada {
         height: 250px;
+    }
+
+    .contenedor-portada-compacta {
+        height: 170px;
     }
 
     .portada-detalle {
@@ -78,11 +125,13 @@
 
 @media (prefers-reduced-motion: reduce) {
 
-    .tarjeta-libro {
+    .tarjeta-libro,
+    .btn-estrella {
         transition: none;
     }
 
-    .tarjeta-libro:hover {
+    .tarjeta-libro:hover,
+    .btn-estrella:hover {
         transform: none;
     }
 

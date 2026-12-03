@@ -44,16 +44,25 @@ function limpiarCookieSesion(res) {
   res.clearCookie(nombreCookie, opcionesCookie);
 }
 
-async function exigirSesion(req, res, next) {
+async function obtenerUsuarioSesion(req) {
   const id = idSesion(req);
   const sesion = id && await Sesion.findOne({ _id: id, expira: { $gt: new Date() } });
   const usuario = sesion && await Usuario.findById(sesion.usuario_id);
+  return usuario?.estado === 'activo' ? usuario : null;
+}
 
-  if (usuario?.estado !== 'activo') {
+async function exigirSesion(req, res, next) {
+  const usuario = await obtenerUsuarioSesion(req);
+  if (!usuario) {
     return res.status(401).json({ mensaje: 'Inicia sesión para continuar.' });
   }
 
   req.usuario = usuario;
+  next();
+}
+
+async function sesionOpcional(req, res, next) {
+  req.usuario = await obtenerUsuarioSesion(req);
   next();
 }
 
@@ -64,4 +73,4 @@ function exigirAdmin(req, res, next) {
   next();
 }
 
-module.exports = { iniciarSesion, cerrarSesion, limpiarCookieSesion, exigirSesion, exigirAdmin };
+module.exports = { iniciarSesion, cerrarSesion, limpiarCookieSesion, exigirSesion, sesionOpcional, exigirAdmin };

@@ -8,5 +8,8 @@ export const API = {
   Usuarios: `${API_BASE}/usuarios`,
   Perfiles: `${API_BASE}/perfiles`,
   Lecturas: `${API_BASE}/lecturas`,
-  Listas: `${API_BASE}/listas`
+  Listas: `${API_BASE}/listas`,
+  Resenas: `${API_BASE}/resenas`,
+  Calificaciones: `${API_BASE}/calificaciones`,
+  Recomendaciones: `${API_BASE}/recomendaciones`
 };
