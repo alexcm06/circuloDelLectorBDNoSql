@@ -6,6 +6,9 @@ const Perfil = require('../models/Perfil');
 const Sesion = require('../models/Sesion');
 const Lectura = require('../models/Lectura');
 const ListaLectura = require('../models/ListaLectura');
+const Resena = require('../models/Resena');
+const Calificacion = require('../models/Calificacion');
+const { recalcularPromedioLibro } = require('./calificacionRoutes');
 const { iniciarSesion, cerrarSesion, limpiarCookieSesion, exigirSesion, exigirAdmin } = require('../middleware/sesion');
 
 const router = express.Router();
@@ -77,14 +80,31 @@ router.put('/me', actualizarCuenta);
 
 router.delete('/me', async (req, res) => {
   const usuario_id = req.usuario._id;
+  const librosCalificados = await Calificacion.distinct('libro_id', { usuario_id });
 
-  await mongoose.connection.transaction(async (transaccion) => {
-    await Usuario.deleteOne({ _id: usuario_id }, { session: transaccion });
-    await Perfil.deleteMany({ usuario_id }, { session: transaccion });
-    await Sesion.deleteMany({ usuario_id }, { session: transaccion });
-    await Lectura.deleteMany({ usuario_id }, { session: transaccion });
-    await ListaLectura.deleteMany({ usuario_id }, { session: transaccion });
-  });
+  const borrarDatosCuenta = async (opciones = {}) => {
+    await Usuario.deleteOne({ _id: usuario_id }, opciones);
+    await Perfil.deleteMany({ usuario_id }, opciones);
+    await Sesion.deleteMany({ usuario_id }, opciones);
+    await Lectura.deleteMany({ usuario_id }, opciones);
+    await ListaLectura.deleteMany({ usuario_id }, opciones);
+    await Resena.deleteMany({ usuario_id }, opciones);
+    await Calificacion.deleteMany({ usuario_id }, opciones);
+  };
+
+  try {
+    await mongoose.connection.transaction(async (transaccion) => {
+      await borrarDatosCuenta({ session: transaccion });
+    });
+  } catch (error) {
+    // En MongoDB local standalone no hay replica set para transacciones multi-documento.
+    const sinTransacciones = error.code === 20 || error.codeName === 'IllegalOperation' ||
+      /replica set|retryable writes/i.test(error.message || '');
+    if (!sinTransacciones) throw error;
+    await borrarDatosCuenta();
+  }
+
+  await Promise.all(librosCalificados.map((libroId) => recalcularPromedioLibro(libroId)));
 
   limpiarCookieSesion(res);
   res.sendStatus(204);

@@ -3,6 +3,8 @@ import { API } from "./confi.js";
 import { escaparHTML, obtenerAutor, obtenerGenero, obtenerPortada, configurarPortadas } from "./libros.js";
 import { mostrarAccionesLectura } from "./lecturas.js";
 import { mostrarAccionesListas } from "./listas.js";
+import { mostrarSeccionResenas } from "./resenas.js";
+import { cargarRecomendaciones } from "./recomendaciones.js";
 
 let peticionLibros = null;
 let peticionDetalle = null;
@@ -14,6 +16,9 @@ $(document).ready(function () {
   const libro = new URLSearchParams(window.location.search).get("libro");
   if (libro) verDetalleLibro(libro);
 
+  cargarRecomendaciones(document.getElementById("seccionRecomendaciones"), {
+    alAbrirDetalle: verDetalleLibro
+  });
   cargarFiltros();
   consultarLibros();
 
@@ -59,6 +64,15 @@ function obtenerEditorial(libro) {
   return libro.editorialInfo?.nombre_editorial ||
          libro.editorial ||
          "Editorial no registrada";
+}
+
+// Formatear calificación promedio
+function formatearCalificacion(promedio) {
+  const numero = Number(promedio);
+  if (!Number.isFinite(numero) || numero <= 0) {
+    return "Sin calificar";
+  }
+  return numero.toFixed(1);
 }
 
 // Formatear precio
@@ -249,7 +263,7 @@ function renderizarCatalogo(libros) {
     const precio = escaparHTML(formatearPrecio(libro.precio));
 
     const calificacion = escaparHTML(
-      libro.calificacion_promedio ?? "Sin calificar"
+      formatearCalificacion(libro.calificacion_promedio)
     );
 
     const id = escaparHTML(libro._id);
@@ -288,7 +302,7 @@ function renderizarCatalogo(libros) {
               ${editorial}
             </p>
 
-            <p class="text-warning mb-2">
+            <p class="text-warning mb-2" data-promedio-libro="${id}">
               ★ ${calificacion}
             </p>
 
@@ -392,7 +406,7 @@ function mostrarModalDetalle(libro) {
   );
 
   const calificacion = escaparHTML(
-    libro.calificacion_promedio ?? "Sin calificar"
+    formatearCalificacion(libro.calificacion_promedio)
   );
 
   const sinopsis = escaparHTML(
@@ -449,7 +463,7 @@ function mostrarModalDetalle(libro) {
 
         <p class="mb-3">
           <strong>Calificación promedio:</strong>
-          <span class="text-warning">
+          <span class="text-warning" id="promedioDetalleLibro">
             ★ ${calificacion}
           </span>
         </p>
@@ -480,4 +494,16 @@ function mostrarModalDetalle(libro) {
   configurarPortadas("#cuerpoModalDetalle");
   mostrarAccionesLectura(document.getElementById("accionesLectura"), libro._id);
   mostrarAccionesListas(document.getElementById("accionesListas"), libro._id);
+  mostrarSeccionResenas(document.getElementById("seccionResenas"), libro._id, {
+    alActualizarPromedio(nuevoPromedio) {
+      const texto = `★ ${formatearCalificacion(nuevoPromedio)}`;
+      const elDetalle = document.getElementById("promedioDetalleLibro");
+      if (elDetalle) elDetalle.textContent = texto;
+      document
+        .querySelectorAll(`[data-promedio-libro="${CSS.escape(String(libro._id))}"]`)
+        .forEach((el) => {
+          el.textContent = texto;
+        });
+    }
+  });
 }
